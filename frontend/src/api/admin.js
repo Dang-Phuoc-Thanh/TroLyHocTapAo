@@ -1,0 +1,82 @@
+import client from './client';
+
+function chuanHoaTaiLieu(t){
+    return {
+        ma:t.ma_tai_lieu?? t.MaTaiLieu??t.id,
+        ten:t.ten_file?? t.TenFile??"",
+        danhMuc:t.danh_muc??t.DanhMuc??t.danhMuc??"",
+        soChunk:t.so_chunk??t.SoChunk??0,
+        trangThai:t.trang_thai??t.TrangThai??"",
+        loi:t.ghi_chu_loi??t.GhiChuLoi??"",
+        ngayTao:t.ngay_tao??t.NgayTao??"",
+
+    };
+
+}
+export  async function layDanhSachTaiLieu(){
+    const{data} =await client.get("/admin/tai-lieu");
+    const ds=Array.isArray(data)?data:data.items??data.tai_lieu??[];
+    return ds.map(chuanHoaTaiLieu);
+}
+
+export async function taiLenTaiLieu(file,danhMuc){
+    const form =new FormData();
+    form.append("file",file);
+    form.append("danh_muc",danhMuc);
+    const {data}=await client.post("/admin/tai-lieu",form);
+    return data;
+
+}
+
+export async function layThongKe(){
+    const {data}=await client.get("admin/thong-ke");
+    return data;
+}
+
+export async function layDanhSachDanhGia(){
+    const {data}=await client.get("/admin/danh-sach-danh-gia");
+    return {
+        "Mã đánh giá":data.MaDanhGia,
+        "Mã sinh viên": data.MaSinhVien,
+        "Tên sinh viên": data.TenSinhVien,
+        "Điểm tốc độ phản hồi":data.DiemTocDoPhanHoi,
+        "Điểm trải ngiệm":data.DiemTraiNghiem,
+        "Nội dung góp ý":data.NoiDungGopY,
+        "Thời gian":data.ThoiGianDanhGia,
+    }
+}
+export async function layTongHopDanhGia(){
+    const {data}=await client.get("/admin/tong-hop-danh-gia");
+    return data;
+    
+}
+
+export async function layDanhSachTaiKhoan(params){
+    const {data}=await client.get("/admin/danh-sach-tai-khoan", { params });
+    return data;
+
+}
+export async function layVaiTro(){
+    const {data}=await client.get("/admin/vai-tro");
+    return data;
+}
+
+export async function layDuLieuFormTaiKhoan(){
+    const {data}=await client.get("/admin/du-lieu-form-tai-khoan");
+    return data;
+}
+
+export async function taoTaiKhoan(body){
+    const {data}=await client.post("/admin/tao-tai-khoan",body);
+    return data;
+}
+
+export async function suaTaiKhoan(ma,body){
+    const {data}=await client.patch(`/admin/sua-tai-khoan/${ma}`,body);
+    return data;
+}
+
+export async function xoaTaiKhoan(ma){
+    const {data}=await client.delete(`/admin/xoa-tai-khoan/${ma})}`);
+    return data;
+}

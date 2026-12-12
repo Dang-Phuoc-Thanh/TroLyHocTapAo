@@ -1,0 +1,8 @@
+.umc { position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; min-width: 230px; padding: 6px; border-radius: 12px; background: #fff; color: #1f1f1f; box-shadow: 0 8px 24px rgba(15, 23, 42, .2); animation: umc-hien .12s ease-out; }
+.umc-muc { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: none; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; box-sizing: border-box; }
+.umc-muc:hover { background: #f1f5f9; }
+.umc-muc i { width: 18px; text-align: center; color: #4f46e5; }
+.umc-ngan { height: 1px; margin: 4px 0; background: #eef1f5; }
+.umc-xoa, .umc-xoa i { color: #b91c1c; }
+.umc-xoa:hover { background: #fef2f2; }
+@keyframes umc-hien { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }

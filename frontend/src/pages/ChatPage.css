@@ -1,0 +1,88 @@
+/* ===== Khung toàn trang ===== */
+.chat-page { position: relative; display: flex; height: 100vh; background: #fff; color: #1f1f1f; font-family: system-ui, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+
+/* ===== Thanh bên ===== */
+.open-sidebar, .hide-sidebar { flex-shrink: 0; display: flex; flex-direction: column; background: #f0f4f9; overflow: hidden; transition: width .2s, padding .2s; }
+.open-sidebar { width: 280px; padding: 12px; }
+.hide-sidebar { width: 0; padding: 12px 0; }
+
+.chat-icon { width: 40px; height: 40px; border: none; border-radius: 50%; background: transparent; color: #444; font-size: 16px; cursor: pointer; }
+.chat-icon:hover { background: rgba(0, 0, 0, .07); }
+
+.chat-moi { display: inline-flex; align-items: center; justify-content: center; gap: 10px; align-self: flex-start; margin: 14px 0 18px; padding: 11px 16px; border: none; border-radius: 22px; background: #dde3ea; color: #444; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.chat-moi:hover { background: #d0d8e2; }
+
+.chat-nhan { padding: 0 12px 8px; font-size: 13px; font-weight: 600; color: #444; }
+.chat-list { flex: 1; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.chat-empty { padding: 8px 12px; font-size: 13px; color: #777; }
+
+.ct-muc { display: block; width: 100%; padding: 10px 14px; border: none; border-radius: 20px; background: transparent; text-align: left; font-size: 14px; color: #1f1f1f; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-muc:hover { background: rgba(0, 0, 0, .06); }
+.ct-muc-bat { background: #d3e3fd; font-weight: 600; }
+
+.ct-sb-chan { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid #d5dbe3; }
+.ct-sb-chan a, .ct-sb-chan button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: none; border-radius: 20px; background: transparent; color: #444; font-size: 14px; text-decoration: none; text-align: left; cursor: pointer; white-space: nowrap; }
+.ct-sb-chan a:hover, .ct-sb-chan button:hover { background: rgba(0, 0, 0, .06); }
+
+/* ===== Khu vực chính ===== */
+.chat-chinh { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.chat-header { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 16px; font-size: 18px; font-weight: 600; }
+.chat-khung { flex: 1; overflow-y: auto; }
+.chat-luong { display: flex; flex-direction: column; gap: 24px; max-width: 760px; margin: 0 auto; padding: 16px 16px 24px; }
+
+/* ===== Màn hình chào + gợi ý ===== */
+.ct-chao { margin-top: 12vh; }
+.ct-chao h1 { margin: 0 0 28px; font-size: 38px; background: linear-gradient(90deg, #4f46e5, #0d9488); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ct-goiY { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.ct-goiY button { padding: 16px; border: none; border-radius: 14px; background: #f0f4f9; text-align: left; font-size: 14px; line-height: 1.4; cursor: pointer; }
+.ct-goiY button:hover { background: #e3e9f1; }
+.ct-dang-tai { text-align: center; color: #777; }
+
+/* ===== Tin nhắn ===== */
+.ct-user { align-self: flex-end; max-width: 80%; margin: 0; padding: 12px 18px; border-radius: 20px 20px 4px 20px; background: #e9eef6; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+
+.ct-bot { display: flex; align-items: flex-start; gap: 14px; }
+.ct-av { flex-shrink: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #0d9488); color: #fff; font-size: 14px; }
+.ct-bot-nd { flex: 1; min-width: 0; }
+.ct-van-ban { padding-top: 4px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+
+/* Nguồn tham khảo và trang gốc */
+.ct-nguon-khoi { margin-top: 12px; }
+.ct-nguon-nut { display: flex; flex-wrap: wrap; gap: 8px; }
+.ct-nguon-nut button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid #d6dbea; border-radius: 18px; background: #fff; color: #4338ca; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ct-nguon-nut button:hover:not(:disabled) { border-color: #a5b4fc; background: #eef2ff; }
+.ct-nguon-nut button:disabled { color: #9ca3af; cursor: not-allowed; }
+.ct-nguon { display: grid; gap: 8px; margin-top: 10px; font-size: 13px; color: #444; }
+.ct-nguon > p { margin: 0; color: #64748b; }
+.ct-nguon-muc { padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f6f8fb; }
+.ct-nguon-muc p { margin: 6px 0 0; color: #555; line-height: 1.5; white-space: pre-wrap; }
+.ct-anh-trang-goc { display: block; width: 100%; max-height: 75vh; object-fit: contain; }
+
+/* ba chấm "đang soạn" */
+.ct-cham { display: flex; gap: 5px; padding-top: 14px; }
+.ct-cham span { width: 8px; height: 8px; border-radius: 50%; background: #9aa4b2; animation: ct-nhay 1.2s infinite ease-in-out; }
+.ct-cham span:nth-child(2) { animation-delay: .2s; }
+.ct-cham span:nth-child(3) { animation-delay: .4s; }
+@keyframes ct-nhay {
+  0%, 80%, 100% { opacity: .25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-4px); }
+}
+
+.ct-loi { padding: 10px 14px; border-radius: 10px; background: #fee2e2; color: #b91c1c; font-size: 14px; }
+
+/* ===== Ô nhập ===== */
+.chat-vung-nhap { padding: 0 16px 14px; }
+.chat-nhap { display: flex; align-items: flex-end; gap: 8px; max-width: 760px; margin: 0 auto; padding: 10px 10px 10px 22px; border-radius: 28px; background: #f0f4f9; }
+.chat-nhap textarea { flex: 1; max-height: 160px; padding: 8px 0; border: none; outline: none; resize: none; background: transparent; font: inherit; font-size: 15px; line-height: 1.5; }
+.chat-nhap button { width: 40px; height: 40px; border: none; border-radius: 50%; background: #4f46e5; color: #fff; cursor: pointer; }
+.chat-nhap button:disabled { background: #c7cbe0; cursor: not-allowed; }
+.chat-vung-nhap small { display: block; margin-top: 8px; text-align: center; font-size: 12px; color: #777; }
+
+/* ===== Màn hình nhỏ: thanh bên thành lớp phủ ===== */
+@media (max-width: 800px) {
+  .open-sidebar { position: absolute; z-index: 10; top: 0; bottom: 0; left: 0; box-shadow: 4px 0 16px rgba(0, 0, 0, .18); }
+  .ct-goiY { grid-template-columns: 1fr; }
+  .ct-chao h1 { font-size: 28px; }
+}
+.chat-user { position: relative; margin-left: auto; }
+.chat-user .chat-icon { font-size: 26px; color: #4f46e5; }

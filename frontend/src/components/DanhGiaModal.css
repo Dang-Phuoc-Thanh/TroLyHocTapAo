@@ -1,0 +1,22 @@
+.dg-nen { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(15, 23, 42, .5); }
+.dg-hop { width: 100%; max-width: 440px; padding: 24px; border-radius: 16px; background: #fff; color: #1f1f1f; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); animation: dg-hien .18s ease-out; }
+.dg-hop h3 { margin: 0 0 18px; font-size: 20px; }
+@keyframes dg-hien { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+
+.dg-dong { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.dg-nhan { font-size: 14px; }
+.dg-sao { display: flex; gap: 2px; }
+.dg-sao button { padding: 2px; border: none; background: transparent; color: #cbd5e1; font-size: 24px; cursor: pointer; }
+.dg-sao .dg-sao-bat { color: #f59e0b; }
+
+.dg-hop textarea { width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-size: 14px; resize: vertical; box-sizing: border-box; }
+.dg-loi { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: #fee2e2; color: #b91c1c; font-size: 13px; }
+
+.dg-nut { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.dg-nut button, .dg-xong button { padding: 10px 18px; border: none; border-radius: 10px; background: #4f46e5; color: #fff; font-size: 14px; cursor: pointer; }
+.dg-nut button:disabled { background: #c7cbe0; cursor: not-allowed; }
+.dg-nut .dg-huy { background: #f1f5f9; color: #334155; }
+
+.dg-xong { text-align: center; }
+.dg-xong i { font-size: 48px; color: #16a34a; }
+.dg-xong p { margin: 0 0 18px; color: #64748b; }

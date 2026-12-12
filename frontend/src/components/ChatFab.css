@@ -1,0 +1,48 @@
+.chat-fab {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  width: 88px;
+  height: 88px;
+}
+
+/* Nhân vật */
+.fab-nhan-vat {
+  position: relative;
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .8);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ccfbf1, #a5f3fc);
+  box-shadow: 0 8px 22px rgba(15, 118, 110, .28);
+  transition: transform .2s, box-shadow .2s;
+}
+.fab-nhan-vat:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 12px 26px rgba(15, 118, 110, .34);
+}
+.fab-nhan-vat > div,
+.fab-nhan-vat canvas { display: block; width: 100% !important; height: 100% !important; }
+
+/* Bong bóng lời chào */
+.fab-loi { position: absolute; right: calc(100% + 10px); bottom: 0; display: flex; align-items: center; gap: 8px; max-width: min(220px, calc(100vw - 132px)); padding: 10px 12px 10px 14px; border-radius: 14px; background: #fff; color: #1f1f1f; font-size: 14px; line-height: 1.4; box-shadow: 0 6px 18px rgba(15, 23, 42, .18); animation: fab-hien .4s .8s both; }
+.fab-loi::after { content: ""; position: absolute; right: -6px; bottom: 14px; width: 12px; height: 12px; background: #fff; transform: rotate(45deg); }
+.fab-dong { border: none; background: transparent; color: #777; font-size: 20px; line-height: 1; cursor: pointer; }
+.fab-dong:hover { color: #000; }
+@keyframes fab-hien { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 600px) {
+  .chat-fab { width: 76px; height: 76px; }
+  .fab-loi { max-width: min(160px, calc(100vw - 120px)); font-size: 13px; }
+}
+
+/* Người dùng tắt hiệu ứng chuyển động trong hệ điều hành */
+@media (prefers-reduced-motion: reduce) {
+  .fab-loi { animation: none; }
+}

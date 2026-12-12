@@ -1,0 +1,22 @@
+# Python environments and generated files
+backend/.venv/
+backend/venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node dependencies
+node_modules/
+
+# Environment files can contain secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Keep only the demo seed script
+/backend/scripts/*
+
+
+# Local uploads, OCR output, and ChromaDB data
+/backend/storage/
+

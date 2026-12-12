@@ -1,0 +1,25 @@
+import chromadb
+
+from app.core.config import settings
+
+_client = chromadb.PersistentClient(path=settings.CHROMA_PATH)
+_col= _client.get_or_create_collection("tai_lieu",metadata={"hnsw:space":"cosine"})
+
+def delete_document(doc_id:int):
+    _col.delete(where={"doc_id":doc_id})
+
+def upsert_chunks(doc_id, ten_file, danh_muc, chunks, vectors, trangs):
+    delete_document(doc_id)
+    _col.add(
+        ids=[f"{doc_id}-{i}" for i in range(len(chunks))],
+        documents=chunks,
+        embeddings=vectors,
+        metadatas=[
+            {"doc_id": doc_id, "ten_file": ten_file, "danh_muc": danh_muc,
+             "chunk": i, "trang": trangs[i]}
+            for i in range(len(chunks))
+        ],
+    )
+
+def query(vector:list[float],top_k:int):
+    return _col.query(query_embeddings=[vector],n_results=top_k)

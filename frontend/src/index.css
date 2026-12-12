@@ -1,0 +1,18 @@
+body{margin:0;font-family:system-ui,sans-serif;background:#f5f6f8;}
+.login{
+  max-width:360px;
+  margin:10vh auto;
+  background:#fff;
+  padding:24px;
+  border-radius:8px;
+  box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+.login input{
+  width:100%;
+  padding:8px;
+  margin:6px 0 12px;
+  box-sizing:border-box;
+
+}
+.login button { width: 100%; padding: 10px; }
+.loi { color: #c0392b; margin-bottom: 8px; }

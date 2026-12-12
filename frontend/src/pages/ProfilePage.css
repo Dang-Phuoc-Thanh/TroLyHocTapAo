@@ -1,0 +1,124 @@
+.pf { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; color: #1f1f1f; font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+.pf-dau a { color: #4f46e5; text-decoration: none; font-size: 14px; }
+.pf-dau h1 { margin: 10px 0 20px; }
+
+.pf-khoi { margin-bottom: 20px; padding: 20px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .1); }
+.pf-khoi h2 { margin: 0 0 14px; font-size: 17px; }
+.pf-khoi-dau { display: flex; justify-content: space-between; align-items: center; }
+.pf-khoi-dau button { padding: 7px 14px; border: 1px solid #c7d2fe; border-radius: 8px; background: #eef2ff; color: #4338ca; cursor: pointer; }
+
+.pf-luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 20px; margin: 0; }
+.pf-luoi dt { font-size: 12px; color: #64748b; }
+.pf-luoi dd { margin: 2px 0 0; font-weight: 600; word-break: break-word; }
+
+.pf-form { display: flex; flex-direction: column; gap: 12px; }
+.pf-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #475569; }
+.pf-form input { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+.pf-form input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, .15); }
+.pf-nut { display: flex; justify-content: flex-end; gap: 10px; }
+.pf-nut button { padding: 10px 18px; border: none; border-radius: 8px; background: #4f46e5; color: #fff; cursor: pointer; }
+.pf-nut button:disabled { background: #c7cbe0; cursor: not-allowed; }
+.pf-nut .pf-huy { background: #f1f5f9; color: #334155; }
+
+.pf-loi { padding: 9px 12px; border-radius: 8px; background: #fee2e2; color: #b91c1c; font-size: 14px; }
+.pf-ok { margin-bottom: 10px; padding: 9px 12px; border-radius: 8px; background: #dcfce7; color: #166534; font-size: 14px; }
+.pf-trang {
+  min-height: 100vh;
+  background: #f3f4f8;
+}
+
+/* ===== Header ===== */
+.pf-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.pf-quay-ve {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pf-quay-ve:hover {
+  background: #e0e7ff;
+}
+.pf-header-tieu-de {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e1b4b;
+}
+.pf-header-phai {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.pf-header .user-menu-container {
+  position: relative;
+}
+.pf-header .user-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  
+  color: black;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .16s ease, box-shadow .16s ease;
+}
+.pf-header .user-menu-trigger:hover,
+.pf-header .user-menu-trigger[aria-expanded="true"] {
+  
+  box-shadow: 0 4px 12px rgba(79, 70, 229, .22);
+}
+.pf-header .user-menu-trigger:focus-visible {
+  outline: 3px solid rgba(99, 102, 241, .3);
+  outline-offset: 3px;
+}
+.pf-header .user-menu-trigger > i {
+  font-size: 17px;
+}
+.pf-lien-ket {
+  font-size: 14px;
+  color: #374151;
+  text-decoration: none;
+}
+.pf-lien-ket:hover {
+  color: #4338ca;
+}
+
+/* ===== Nội dung canh giữa, cách header một khoảng ===== */
+.pf-noi-dung {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+@media (max-width: 600px) {
+  .pf-header {
+    padding: 10px 12px;
+  }
+  .pf-header-tieu-de {
+    display: none; /* nhường chỗ trên điện thoại */
+  }
+}

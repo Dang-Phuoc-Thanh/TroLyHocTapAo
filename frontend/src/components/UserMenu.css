@@ -1,0 +1,49 @@
+.user-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  min-width: 220px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f1f1f;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .2);
+  animation: user-menu-hien .12s ease-out;
+}
+
+.user-menu-dropdown ul { margin: 0; padding: 0; list-style: none; }
+.user-menu-dropdown li + li { margin-top: 4px; padding-top: 4px; border-top: 1px solid #eef1f5; }
+
+.user-menu-dropdown a,
+.user-menu-dropdown button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.user-menu-dropdown a:hover,
+.user-menu-dropdown button:hover { background: #f1f5f9; }
+
+.user-menu-dropdown i { width: 18px; text-align: center; color: #4f46e5; }
+
+/* mục đăng xuất màu đỏ */
+.user-menu-dropdown .dang-xuat { color: #b91c1c; }
+.user-menu-dropdown .dang-xuat i { color: #b91c1c; }
+.user-menu-dropdown .dang-xuat:hover { background: #fef2f2; }
+
+@keyframes user-menu-hien {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
