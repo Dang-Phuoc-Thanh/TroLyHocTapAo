@@ -104,20 +104,9 @@ def _loc_nguon_hien_thi(chunks: list) -> list:
     return ket_qua
 
 def _ngu_canh_tai_lieu(cau_hoi:str,lich_su:str=""):
-   
     chunks=retrieve(cau_hoi)
     ngu_canh = "\n\n".join(f"[{c['ten_file']}]{c['noi_dung']}" for c in chunks)
-    nguon = [
-        {
-            "ma_tai_lieu": c.get("doc_id"),
-            "ten_file": c.get("ten_file"),
-            "danh_muc": c.get("danh_muc"),
-            "doan": c.get("chunk"),
-            "trang": c.get("trang"),
-            "trich_doan": c.get("noi_dung"),
-        }
-        for c in chunks
-    ]
+    nguon = _loc_nguon_hien_thi(chunks)
     return ngu_canh, nguon
 
 def _answer_rag_llm(cau_hoi:str,lich_su:str=""):

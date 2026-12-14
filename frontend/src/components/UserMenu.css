@@ -36,7 +36,7 @@
 .user-menu-dropdown a:hover,
 .user-menu-dropdown button:hover { background: #f1f5f9; }
 
-.user-menu-dropdown i { width: 18px; text-align: center; color: #4f46e5; }
+.user-menu-dropdown i { width: 18px; text-align: center; color: #aaa7f3; }
 
 /* mục đăng xuất màu đỏ */
 .user-menu-dropdown .dang-xuat { color: #b91c1c; }

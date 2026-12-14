@@ -108,8 +108,8 @@ function SaoDiem({ diem }) {
 export default function DanhGiaPanel() {
     const [loi, setLoi] = useState("");
     const [du, setDu] = useState(null);
-
-    // [LỌC - BƯỚC 1] Thêm 2 state lọc ở đây
+    const [tieuChi, setTieuChi] = useState("tat_ca");
+    const [mucDiem, setMucDiem] = useState("tat_ca"); 
 
     useEffect(() => {
         layTongHopDanhGia()
@@ -134,7 +134,10 @@ export default function DanhGiaPanel() {
     const tyLeHaiLong = coDuLieu ? Math.round((soHaiLong / danhSach.length) * 100) : 0;
 
     // [LỌC - BƯỚC 2] Thay dòng dưới bằng phần lọc
-    const danhSachHienThi = danhSach;
+    const danhSachHienThi = danhSach.filter((d) => {
+        if (tieuChi === "tat_ca" || mucDiem === "tat_ca") return true;
+        return Math.round(d[tieuChi]) === Number(mucDiem);
+    });
 
     return (
         <section className="ad-panel ad-danh-gia">
@@ -203,10 +206,47 @@ export default function DanhGiaPanel() {
                 <span className="ad-dg-dem">Hiển thị {danhSachHienThi.length} / {danhSach.length}</span>
             </div>
 
-            {/* [LỌC - BƯỚC 3] Đặt thanh lọc ở đây */}
+                        <div className="ad-dg-loc">
+                <label htmlFor="dg-tieu-chi">Lọc theo</label>
+                <select
+                    id="dg-tieu-chi"
+                    value={tieuChi}
+                    onChange={(e) => {
+                        setTieuChi(e.target.value);
+                        if (e.target.value === "tat_ca") setMucDiem("tat_ca");
+                    }}
+                >
+                    <option value="tat_ca">Tất cả tiêu chí</option>
+                    <option value="diemTraiNghiem">Điểm trải nghiệm</option>
+                    <option value="diemTocDo">Điểm tốc độ phản hồi</option>
+                </select>
+
+                <select
+                    value={mucDiem}
+                    onChange={(e) => setMucDiem(e.target.value)}
+                    disabled={tieuChi === "tat_ca"}
+                    aria-label="Mức điểm"
+                >
+                    <option value="tat_ca">Tất cả mức điểm</option>
+                    {[5, 4, 3, 2, 1].map((sao) => (
+                        <option key={sao} value={sao}>{sao} sao</option>
+                    ))}
+                </select>
+
+                <button
+                    type="button"
+                    className="ad-dg-xoa-loc"
+                    onClick={() => { setTieuChi("tat_ca"); setMucDiem("tat_ca"); }}
+                    disabled={tieuChi === "tat_ca"}
+                >
+                    <i className="fa-solid fa-xmark"></i> Bỏ lọc
+                </button>
+            </div>
 
             {danhSachHienThi.length === 0 ? (
-                <p className="ad-rong">Không có đánh giá nào.</p>
+                <p className="ad-rong">
+                    {danhSach.length === 0 ? "Chưa có đánh giá nào." : "Không có đánh giá nào khớp bộ lọc."}
+                </p>
             ) : (
                 <div className="ad-cuon">
                     <table className="ad-bang ad-dg-bang">
