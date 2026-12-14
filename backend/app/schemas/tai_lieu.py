@@ -4,6 +4,7 @@ class TaiLieuOutput(BaseModel):
     MaTaiLieu:int
     TenFile:str
     DanhMuc:str
+    MaChuongTrinhDaoTao:str|None=None
     DuongDan:str
     SoChunk:int
     TrangThai:str

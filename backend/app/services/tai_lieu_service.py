@@ -4,15 +4,16 @@ import time
 from pathlib import Path
 from fastapi import UploadFile,HTTPException
 from sqlalchemy.orm import Session
-from app.models import TaiLieu
+from app.models import TaiLieu, ChuongTrinhDaoTao
 from app.core.database import SessionLocal
 from app.schemas.tai_lieu import TaiLieuOutput
 from app.rag.indexer import index_document
 
+
 logger = logging.getLogger(__name__)
 
 THU_MUC=Path("storage/documents/")
-def luu_tai_lieu(db:Session,file:UploadFile,danh_muc:str,user)->TaiLieu:
+def luu_tai_lieu(db:Session,file:UploadFile,danh_muc:str,user,ma_chuong_trinh_dao_tao:str|None=None)->TaiLieu:
     # Lưu file vào thư mục lưu trữ và tạo bản ghi trong csdl mà chưa tạo index 
     ten_goc=Path(file.filename or "").name
     if not ten_goc.lower().endswith(".pdf"):
@@ -25,6 +26,7 @@ def luu_tai_lieu(db:Session,file:UploadFile,danh_muc:str,user)->TaiLieu:
     tai_lieu=TaiLieu(
         TenFile=ten_goc,
         DanhMuc=danh_muc,
+        MaChuongTrinhDaoTao=(ma_chuong_trinh_dao_tao or "").strip() or None,
         DuongDan=str(duong_dan).replace("\\","/"),
         MaNguoiTaiLen=user.MaNguoiDung
     )
@@ -40,8 +42,15 @@ def run_index(ma_tai_lieu:int):
         tl.TrangThai="Đang xử lý"
         db.commit()
         try:
-            ket_qua=index_document(tl.MaTaiLieu,tl.TenFile,tl.DanhMuc,tl.DuongDan)
-            tl.SoChunk=ket_qua if isinstance(ket_qua,int) else 0 
+            ten_ctdt=None
+            if tl.MaChuongTrinhDaoTao:
+                ctdt=db.get(ChuongTrinhDaoTao,tl.MaChuongTrinhDaoTao)
+                ten_ctdt=ctdt.TenChuongTrinhDaoTao if ctdt else None
+            ket_qua=index_document(
+                tl.MaTaiLieu,tl.TenFile,tl.DanhMuc,tl.DuongDan,
+                tl.MaChuongTrinhDaoTao,ten_ctdt,
+            )
+            tl.SoChunk=ket_qua if isinstance(ket_qua,int) else 0
             tl.TrangThai="Sẵn sàng"
             tl.GhiChuLoi=None
         except Exception as e:

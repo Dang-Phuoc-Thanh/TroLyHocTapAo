@@ -17,7 +17,8 @@ class Settings(BaseSettings):
     CHUNK_SIZE: int=800
     CHUNK_OVERLAP: int=120
     GEMINI_CHAT_MODEL: str="gemini-2.5-flash"
-    TOP_K: int=4
+    TOP_K: int=8
+    SO_NGUON_HIEN_THI: int = 3
 
     @property
     def database_url(self) -> str:

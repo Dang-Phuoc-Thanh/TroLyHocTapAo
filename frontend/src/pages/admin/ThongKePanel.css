@@ -1,0 +1,238 @@
+/* ===== Dashboard Thống kê (tiền tố ad-tk-) ===== */
+
+/* --- Hàng thẻ số liệu --- */
+.ad-tk-hang-the {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.ad-tk-the {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 18px 16px;
+  border: 1px solid #e6e9f2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(25, 34, 65, .04);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.ad-tk-the:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(25, 34, 65, .08);
+}
+
+.ad-tk-the-icon {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tk-mau) 12%, white);
+  color: var(--tk-mau);
+  font-size: 18px;
+}
+
+.ad-tk-the-nhan {
+  margin: 0 0 4px;
+  color: #68738a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ad-tk-the-so {
+  display: block;
+  color: #172033;
+  font-size: 27px;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-tk-the-phu {
+  margin: 6px 0 0;
+  color: #8a93a6;
+  font-size: 12.5px;
+}
+
+/* --- Lưới biểu đồ --- */
+.ad-tk-luoi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ad-tk-khung {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px 18px 12px;
+  border: 1px solid #e6e9f2;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.ad-tk-khung-rong {
+  grid-column: 1 / -1;
+}
+
+.ad-tk-khung-dau {
+  margin-bottom: 12px;
+}
+
+.ad-tk-khung-dau h3 {
+  margin: 0;
+  color: #1d2740;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.ad-tk-khung-dau p {
+  margin: 3px 0 0;
+  color: #8a93a6;
+  font-size: 12.5px;
+}
+
+.ad-tk-rong {
+  display: grid;
+  flex: 1;
+  min-height: 180px;
+  place-items: center;
+  border: 1px dashed #dfe4ee;
+  border-radius: 10px;
+  color: #98a1b3;
+  font-size: 14px;
+}
+
+/* --- Biểu đồ tròn + chú giải --- */
+.ad-tk-tron {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 18px;
+}
+
+.ad-tk-tron-hinh {
+  position: relative;
+  flex: 0 0 200px;
+  width: 200px;
+}
+
+.ad-tk-tron-giua {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ad-tk-tron-giua b {
+  color: #172033;
+  font-size: 24px;
+  font-weight: 750;
+}
+
+.ad-tk-tron-giua span {
+  color: #8a93a6;
+  font-size: 12px;
+}
+
+.ad-tk-chu-giai {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-tk-chu-giai li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #3c4660;
+  font-size: 13.5px;
+}
+
+.ad-tk-chu-giai-ten {
+  flex: 1;
+}
+
+.ad-tk-chu-giai b {
+  color: #172033;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-tk-cham {
+  display: inline-block;
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+
+.ad-tk-chu-giai .ad-tk-cham {
+  margin-right: 0;
+}
+
+/* --- Tooltip --- */
+.ad-tk-tooltip {
+  padding: 9px 12px;
+  border: 1px solid #e6e9f2;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(25, 34, 65, .12);
+  color: #3c4660;
+  font-size: 13px;
+}
+
+.ad-tk-tooltip p {
+  display: flex;
+  align-items: center;
+  margin: 2px 0;
+}
+
+.ad-tk-tooltip b {
+  margin-left: 4px;
+  color: #172033;
+}
+
+.ad-tk-tooltip-nhan {
+  margin-bottom: 4px !important;
+  color: #68738a;
+  font-weight: 600;
+}
+
+/* Bỏ viền focus đen của recharts khi bấm vào biểu đồ */
+.ad-tk-khung .recharts-wrapper:focus,
+.ad-tk-khung .recharts-surface:focus,
+.ad-tk-khung svg *:focus {
+  outline: none;
+}
+
+/* --- Màn hình hẹp --- */
+@media (max-width: 1000px) {
+  .ad-tk-luoi {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .ad-tk-tron {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ad-tk-tron-hinh {
+    margin: 0 auto;
+  }
+}

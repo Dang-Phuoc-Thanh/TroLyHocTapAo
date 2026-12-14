@@ -7,9 +7,9 @@ import "./AdminPage.css";
 
 const TABS=[
         {ma:"tai-lieu",ten:"Tài Liệu",icon:"fa-folder-open"},
-        {ma:"danh-gia",ten:"Đánh giá",icon:"fa-chart-column"},
+        {ma:"danh-gia",ten:"Đánh giá",icon:"fa-star"},
         {ma:"tai-khoan",ten:"Tài khoản",icon:"fa-user"},
-        {ma:"thong-ke",ten:"Thống kê",icon:"fa-star"}];
+        {ma:"thong-ke",ten:"Thống kê",icon:"fa-chart-column"}];
 export default function AdminPage(){
     const [tab,setTab]=useState("tai-lieu");
 

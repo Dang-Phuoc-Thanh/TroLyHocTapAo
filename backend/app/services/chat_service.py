@@ -3,7 +3,7 @@ import json
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
-
+from app.core.config import settings
 from app.ai.gemini_client import generate
 from app.ai.query_router import phan_loai_cau_hoi
 from app.models import PhienHoiThoai, SinhVien, TinNhan
@@ -80,6 +80,29 @@ def xem_phien(db: Session, user, ma_phien_hoi_thoai: int) -> list[dict]:
             }
         )
     return ket_qua
+def _loc_nguon_hien_thi(chunks: list) -> list:
+    """Bỏ nguồn trùng (cùng file + cùng trang), giữ tối đa SO_NGUON_HIEN_THI nguồn gần nhất."""
+    da_gap = set()
+    ket_qua = []
+    for c in chunks:  # chunks đã xếp từ gần nhất -> xa nhất
+        khoa = (c.get("doc_id"), c.get("trang"))
+        if khoa in da_gap:
+            continue
+        da_gap.add(khoa)
+        ket_qua.append(
+            {
+                "ma_tai_lieu": c.get("doc_id"),
+                "ten_file": c.get("ten_file"),
+                "danh_muc": c.get("danh_muc"),
+                "doan": c.get("chunk"),
+                "trang": c.get("trang"),
+                "trich_doan": c.get("noi_dung"),
+            }
+        )
+        if len(ket_qua) >= settings.SO_NGUON_HIEN_THI:
+            break
+    return ket_qua
+
 def _ngu_canh_tai_lieu(cau_hoi:str,lich_su:str=""):
    
     chunks=retrieve(cau_hoi)

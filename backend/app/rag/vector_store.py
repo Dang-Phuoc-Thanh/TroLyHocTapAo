@@ -8,7 +8,9 @@ _col= _client.get_or_create_collection("tai_lieu",metadata={"hnsw:space":"cosine
 def delete_document(doc_id:int):
     _col.delete(where={"doc_id":doc_id})
 
-def upsert_chunks(doc_id, ten_file, danh_muc, chunks, vectors, trangs):
+MA_CTDT_CHUNG = "CHUNG"     # nhãn cho tài liệu áp dụng chung (quy chế, quy định...)
+
+def upsert_chunks(doc_id, ten_file, danh_muc, chunks, vectors, trangs, ma_ctdt=None):
     delete_document(doc_id)
     _col.add(
         ids=[f"{doc_id}-{i}" for i in range(len(chunks))],
@@ -16,7 +18,7 @@ def upsert_chunks(doc_id, ten_file, danh_muc, chunks, vectors, trangs):
         embeddings=vectors,
         metadatas=[
             {"doc_id": doc_id, "ten_file": ten_file, "danh_muc": danh_muc,
-             "chunk": i, "trang": trangs[i]}
+             "chunk": i, "trang": trangs[i], "ma_ctdt": ma_ctdt or MA_CTDT_CHUNG}
             for i in range(len(chunks))
         ],
     )

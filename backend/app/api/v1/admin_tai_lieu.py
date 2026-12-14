@@ -20,11 +20,12 @@ router=APIRouter()
 def upload_tai_lieu(
     background_tasks:BackgroundTasks,
     danh_muc:str=Form(...),
+    ma_chuong_trinh_dao_tao:str|None=Form(None),
     file:UploadFile=File(...),
     db:Session=Depends(get_db),
     current_user=Depends(REQUIRE_ADMIN)
     ):
-    tl=tai_lieu_service.luu_tai_lieu(db,file,danh_muc,current_user)
+    tl=tai_lieu_service.luu_tai_lieu(db,file,danh_muc,current_user,ma_chuong_trinh_dao_tao)
     background_tasks.add_task(tai_lieu_service.run_index,tl.MaTaiLieu)
     return tl
 

@@ -45,10 +45,23 @@ export async function layDanhSachDanhGia(){
         "Thời gian":data.ThoiGianDanhGia,
     }
 }
+// Chuẩn hóa khóa tiếng Việt của backend sang camelCase để trang dễ dùng
 export async function layTongHopDanhGia(){
     const {data}=await client.get("/admin/tong-hop-danh-gia");
-    return data;
-    
+    return {
+        soLuong: data["Số Lượng"] ?? 0,
+        diemTraiNghiem: data["Điểm trải nghiệm:"] ?? null,
+        diemTocDo: data["Điểm tốc độ phản hồi"] ?? null,
+        danhSach: (data["Danh sách"] ?? []).map((d) => ({
+            maDanhGia: d["Mã đánh giá"],
+            maSinhVien: d["Mã sinh viên"],
+            tenSinhVien: d["Tên sinh viên"],
+            diemTocDo: Number(d["Điểm tốc độ phản hồi"]),
+            diemTraiNghiem: Number(d["Điểm trải ngiệm"]),
+            gopY: d["Nội dung góp ý"],
+            ngay: d["Thời gian"],
+        })),
+    };
 }
 
 export async function layDanhSachTaiKhoan(params){

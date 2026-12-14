@@ -8,6 +8,8 @@ class TaiLieu(Base):
     MaTaiLieu=Column("MaTaiLieu",Integer,primary_key=True,index=True,autoincrement=True)
     TenFile=Column("TenFile",String(255),nullable=False)
     DanhMuc=Column("DanhMuc",String(255),nullable=False)
+    MaChuongTrinhDaoTao=Column("MaChuongTrinhDaoTao",String(20),nullable=True)   # None = tài liệu áp dụng chung
+
     DuongDan=Column("DuongDan",String(500),nullable=False)
     SoChunk=Column("SoChunk",Integer,nullable=False,default=0)
     TrangThai=Column("TrangThai",String(50),nullable=False,default="Chờ xử lý")
