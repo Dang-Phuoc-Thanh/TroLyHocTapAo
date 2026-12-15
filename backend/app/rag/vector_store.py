@@ -23,5 +23,6 @@ def upsert_chunks(doc_id, ten_file, danh_muc, chunks, vectors, trangs, ma_ctdt=N
         ],
     )
 
-def query(vector:list[float],top_k:int):
-    return _col.query(query_embeddings=[vector],n_results=top_k)
+def query(vector:list[float],top_k:int,where:dict|None=None):
+    # where=None: tìm trên mọi tài liệu; có where: chỉ tìm trong các đoạn khớp điều kiện metadata
+    return _col.query(query_embeddings=[vector],n_results=top_k,where=where)

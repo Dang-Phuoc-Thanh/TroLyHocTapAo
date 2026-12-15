@@ -37,4 +37,8 @@ def danh_sach_tai_lieu(danh_muc:str|None=None,trang_thai:str|None=None,db:Sessio
 def tai_lieu_chi_tiet(ma_tai_lieu:int,db:Session=Depends(get_db),current_user=Depends(REQUIRE_ADMIN)):
     return tai_lieu_service.lay_tai_lieu(db,ma_tai_lieu)
 
+@router.delete("/tai-lieu/{ma_tai_lieu}")
+def xoa_tai_lieu(ma_tai_lieu:int,db:Session=Depends(get_db),current_user=Depends(REQUIRE_ADMIN)):
+    return tai_lieu_service.xoa_tai_lieu(db,ma_tai_lieu)
+
                     
