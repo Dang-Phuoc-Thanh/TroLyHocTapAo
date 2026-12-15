@@ -13,6 +13,8 @@ def anh_trang(ma_tai_lieu: int, so_trang: int, tu_khoa: str | None = None, db: S
     tl = db.get(TaiLieu, ma_tai_lieu)
     if tl is None:
         raise HTTPException(404, "Không tìm thấy tài liệu")
+    if not tl.DuongDan.lower().endswith(".pdf"):
+        raise HTTPException(400, "Chỉ xem được ảnh trang với tài liệu PDF")
     with fitz.open(tl.DuongDan) as pdf:
         if not 1 <= so_trang <= len(pdf):
             raise HTTPException(404, "Không có trang này")

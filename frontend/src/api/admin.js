@@ -5,6 +5,7 @@ function chuanHoaTaiLieu(t){
         ma:t.ma_tai_lieu?? t.MaTaiLieu??t.id,
         ten:t.ten_file?? t.TenFile??"",
         danhMuc:t.danh_muc??t.DanhMuc??t.danhMuc??"",
+        maCtdt:t.ma_chuong_trinh_dao_tao??t.MaChuongTrinhDaoTao??"",
         soChunk:t.so_chunk??t.SoChunk??0,
         trangThai:t.trang_thai??t.TrangThai??"",
         loi:t.ghi_chu_loi??t.GhiChuLoi??"",
@@ -19,13 +20,25 @@ export  async function layDanhSachTaiLieu(){
     return ds.map(chuanHoaTaiLieu);
 }
 
-export async function taiLenTaiLieu(file,danhMuc){
+export async function taiLenTaiLieu(file,danhMuc,maCtdt=""){
     const form =new FormData();
     form.append("file",file);
     form.append("danh_muc",danhMuc);
+    if(maCtdt) form.append("ma_chuong_trinh_dao_tao",maCtdt);
     const {data}=await client.post("/admin/tai-lieu",form);
     return data;
+}
 
+// Xóa tài liệu: backend xóa trong ChromaDB, bảng TaiLieu và file trên ổ đĩa
+export async function xoaTaiLieu(ma){
+    const {data}=await client.delete(`/admin/tai-lieu/${ma}`);
+    return data;
+}
+
+// Danh sách chương trình đào tạo (mã, tên, năm...) từ API riêng GET /chuong-trinh-dao-tao
+export async function layDanhSachChuongTrinh(){
+    const {data}=await client.get("/chuong-trinh-dao-tao");
+    return Array.isArray(data) ? data : [];
 }
 
 export async function layThongKe(){
@@ -90,6 +103,6 @@ export async function suaTaiKhoan(ma,body){
 }
 
 export async function xoaTaiKhoan(ma){
-    const {data}=await client.delete(`/admin/xoa-tai-khoan/${ma})}`);
+    const {data}=await client.delete(`/admin/xoa-tai-khoan/${ma}`);
     return data;
 }

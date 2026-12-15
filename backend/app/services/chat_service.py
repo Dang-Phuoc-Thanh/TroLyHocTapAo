@@ -5,10 +5,11 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.ai.gemini_client import generate
-from app.ai.query_router import phan_loai_cau_hoi
+from app.ai.query_router import MA_CTDT_KHONG_CO, phan_loai_cau_hoi
 from app.models import PhienHoiThoai, SinhVien, TinNhan
 from app.rag.prompt import build_prompt
 from app.rag.retriever import retrieve
+from app.services.chuong_trinh_service import danh_sach_chuong_trinh
 from app.services.student_service import get_thong_tin_sinh_vien
 
 SO_TIN_GAN_DAY=6
@@ -85,7 +86,9 @@ def _loc_nguon_hien_thi(chunks: list) -> list:
     da_gap = set()
     ket_qua = []
     for c in chunks:  # chunks đã xếp từ gần nhất -> xa nhất
-        khoa = (c.get("doc_id"), c.get("trang"))
+        # PDF: trùng khi cùng file + cùng trang.
+        # Word (trang = 0): mọi đoạn đều "trang 0", nên phân biệt bằng số thứ tự đoạn.
+        khoa = (c.get("doc_id"), c.get("trang") or f"doan-{c.get('chunk')}")
         if khoa in da_gap:
             continue
         da_gap.add(khoa)
@@ -103,22 +106,50 @@ def _loc_nguon_hien_thi(chunks: list) -> list:
             break
     return ket_qua
 
-def _ngu_canh_tai_lieu(cau_hoi:str,lich_su:str=""):
-    chunks=retrieve(cau_hoi)
+
+def _mo_ta_pham_vi(ds_ctdt: list[dict], pham_vi: list[str]) -> str:
+    """Báo cho Gemini biết câu hỏi nói về chương trình nào + số tín chỉ chính thức lấy từ CSDL (tầng 3).
+    ds_ctdt: kết quả chuong_trinh_service.danh_sach_chuong_trinh (cùng danh sách API /chuong-trinh-dao-tao trả về)."""
+    if pham_vi == [MA_CTDT_KHONG_CO]:
+        return "Hệ thống KHÔNG có chương trình đào tạo khớp với năm/bậc/ngành sinh viên hỏi."
+    theo_ma = {c["ma_chuong_trinh_dao_tao"]: c for c in ds_ctdt}
+    dong = ["Chương trình đào tạo đang được hỏi: " + "; ".join(
+        f"{ma} ({theo_ma[ma]['ten_chuong_trinh_dao_tao']})" if ma in theo_ma else ma for ma in pham_vi
+    )]
+    dong.append("Số liệu chính thức từ cơ sở dữ liệu nhà trường:")
+    for ma in pham_vi:
+        c = theo_ma.get(ma)
+        if c is None:
+            continue
+        bat_buoc = c["tong_tin_chi_bat_buoc"]
+        tu_chon = c["tong_tin_chi_tu_chon_bat_buoc"]
+        dong.append(
+            f"- {ma}: tín chỉ bắt buộc = {bat_buoc}; "
+            f"tín chỉ tự chọn bắt buộc = {tu_chon}; "
+            f"tổng toàn khóa = {bat_buoc} + {tu_chon} = {bat_buoc + tu_chon}"
+        )
+    return "\n".join(dong)
+
+
+def _ngu_canh_tai_lieu(cau_hoi:str,pham_vi:list[str]|None=None):
+    # pham_vi: chỉ tìm trong các chương trình này + tài liệu dùng chung (None = tìm tất cả)
+    chunks=retrieve(cau_hoi,pham_vi)
     ngu_canh = "\n\n".join(f"[{c['ten_file']}]{c['noi_dung']}" for c in chunks)
+    # Gemini đọc ĐỦ mọi đoạn; còn nguồn hiển thị cho sinh viên thì bỏ trùng (cùng file + cùng trang)
+
     nguon = _loc_nguon_hien_thi(chunks)
     return ngu_canh, nguon
 
-def _answer_rag_llm(cau_hoi:str,lich_su:str=""):
-    tai_lieu,nguon=_ngu_canh_tai_lieu(cau_hoi,lich_su)
-    ngu_canh=f"Tài liệu nhà trường:\n{tai_lieu}"
+def _answer_rag_llm(cau_hoi:str,lich_su:str="",pham_vi:list[str]|None=None,mo_ta_pham_vi:str=""):
+    tai_lieu,nguon=_ngu_canh_tai_lieu(cau_hoi,pham_vi)
+    ngu_canh=f"{mo_ta_pham_vi}\n\nTài liệu nhà trường:\n{tai_lieu}"
     return generate(build_prompt(cau_hoi,ngu_canh,lich_su)),nguon
-    
-    
-def _answer_csdl_rag_llm(db:Session,user,cau_hoi:str,lich_su:str=""):
+
+
+def _answer_csdl_rag_llm(db:Session,user,cau_hoi:str,lich_su:str="",pham_vi:list[str]|None=None,mo_ta_pham_vi:str=""):
     du_lieu_sinh_vien=get_thong_tin_sinh_vien(db,user)
-    tai_lieu,nguon=_ngu_canh_tai_lieu(cau_hoi,lich_su)
-    ngu_canh=f"Dữ liệu sinh viên:\n{du_lieu_sinh_vien}\n\n Tài liệu nhà trường:\n{tai_lieu}"
+    tai_lieu,nguon=_ngu_canh_tai_lieu(cau_hoi,pham_vi)
+    ngu_canh=f"Dữ liệu sinh viên:\n{du_lieu_sinh_vien}\n\n{mo_ta_pham_vi}\n\nTài liệu nhà trường:\n{tai_lieu}"
     return generate(build_prompt(cau_hoi,ngu_canh,lich_su)),nguon
 
 def _answer_csdl(db:Session,user,cau_hoi:str,lich_su:str=""):
@@ -135,6 +166,7 @@ def _luu_tin_nhan(
     cau_tra_loi,
     chu_de,
     phien_moi: bool,
+    pham_vi: list[str] | None = None,
 ):
     if phien_moi:
         phien = db.get(PhienHoiThoai, ma_phien_hoi_thoai)
@@ -142,8 +174,9 @@ def _luu_tin_nhan(
             raise HTTPException(status_code=404, detail="Phiên hội thoại không tồn tại")
         phien.ChuDeHoiThoai = chu_de
 
+    # ma_ctdt: chương trình đã dùng để lọc tài liệu (để kiểm tra lại / thống kê sau này)
     metadata = json.dumps(
-        {"nhom": nhom, "nguon": nguon}, ensure_ascii=False
+        {"nhom": nhom, "nguon": nguon, "ma_ctdt": pham_vi or []}, ensure_ascii=False
     )
     db.add(
         TinNhan(
@@ -166,16 +199,24 @@ def _luu_tin_nhan(
 def chat(db,user,cau_hoi,ma_phien_hoi_thoai:int|None=None):
     phien_hoi_thoai=_lay_hoac_tao_phien_hoi_thoai(db,_ma_sinh_vien(db,user),ma_phien_hoi_thoai,cau_hoi)
     lich_su=_lich_su_cau_hoi(db,phien_hoi_thoai.MaPhienHoiThoai)
-    nhom,chu_de=phan_loai_cau_hoi(cau_hoi,lich_su)
+
+    # Phân loại câu hỏi + xác định chương trình đào tạo câu hỏi nhắc tới
+    ctdt_sinh_vien=db.get(SinhVien,user.MaNguoiDung).MaChuongTrinhDaoTao
+    ds_ctdt=danh_sach_chuong_trinh(db)     # cùng danh sách mà API /chuong-trinh-dao-tao trả về
+    nhom,chu_de,ma_ctdt_hoi=phan_loai_cau_hoi(cau_hoi,lich_su,ds_ctdt,ctdt_sinh_vien)
+    # Không nêu chương trình cụ thể -> dùng chương trình của chính sinh viên
+    pham_vi=ma_ctdt_hoi or [ctdt_sinh_vien]
+    mo_ta_pham_vi=_mo_ta_pham_vi(ds_ctdt,pham_vi)
+
     phien_moi=not lich_su
     nguon=[]
-    print("[ROUTER]", nhom, "|", chu_de, "|", cau_hoi)
+    print("[ROUTER]", nhom, "|", chu_de, "|", pham_vi, "|", cau_hoi)
     if nhom=="RAG_LLM":
-        cau_tra_loi,nguon=_answer_rag_llm(cau_hoi,lich_su)
+        cau_tra_loi,nguon=_answer_rag_llm(cau_hoi,lich_su,pham_vi,mo_ta_pham_vi)
     elif nhom=="CSDL":
         cau_tra_loi,nguon=_answer_csdl(db,user,cau_hoi,lich_su)
     elif nhom=="CSDL_RAG_LLM":
-        cau_tra_loi,nguon=_answer_csdl_rag_llm(db,user,cau_hoi,lich_su)
+        cau_tra_loi,nguon=_answer_csdl_rag_llm(db,user,cau_hoi,lich_su,pham_vi,mo_ta_pham_vi)
     elif nhom=="KHONG_XAC_DINH":
         cau_tra_loi="Xin lỗi, tôi không thể trả lời câu hỏi này."
         nguon=[]
@@ -189,6 +230,7 @@ def chat(db,user,cau_hoi,ma_phien_hoi_thoai:int|None=None):
         cau_tra_loi,
         chu_de,
         phien_moi,
+        pham_vi,
     )
     return {"ma_phien_hoi_thoai": phien_hoi_thoai.MaPhienHoiThoai,
             "cau_tra_loi": cau_tra_loi, "nguon": nguon, "nhom": nhom}

@@ -9,13 +9,22 @@ import UserMenuChat from "../components/UserMenuChat";
 import useDongKhiBamNgoai from "../hooks/useDongKhiBamNgoai";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
 const GOI_Y = [
   "GPA của tôi là bao nhiêu?",
   "Tôi còn thiếu bao nhiêu tín chỉ để tốt nghiệp?",
   "Tôi đang học những môn nào?",
 ];
 const NHOM_CO_RAG = ["RAG_LLM", "CSDL_RAG_LLM"];
-
+// Đổi công thức dạng \[...\] và \(...\) sang $$...$$ và $...$ để remark-math hiểu
+function chuanHoaCongThuc(vanBan) {
+  if (!vanBan) return "";
+  return vanBan
+    .replace(/\\\[([\s\S]*?)\\\]/g, (_, ct) => `$$${ct}$$`)
+    .replace(/\\\(([\s\S]*?)\\\)/g, (_, ct) => `$${ct}$`);
+}
 export default function ChatPage() {
   const { dangXuat } = useAuth();
   const navigate = useNavigate();
@@ -249,8 +258,9 @@ export default function ChatPage() {
               const nguon = Array.isArray(tn.nguon) ? tn.nguon : [];
               const coRag =
                 NHOM_CO_RAG.includes(tn.nhom) || (!tn.nhom && nguon.length > 0);
+                            // Chỉ nguồn PDF (trang >= 1) mới xem được ảnh trang gốc
               const trangGoc = nguon.find(
-                (muc) => muc.ma_tai_lieu != null && muc.trang != null,
+                (muc) => muc.ma_tai_lieu != null && muc.trang > 0,
               );
 
               return (
@@ -261,8 +271,11 @@ export default function ChatPage() {
                   <div className="ct-bot-nd">
                     <div className="ct-van-ban">
                         <div className="markdown">
-                          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                            {tn.noiDung}
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm, remarkMath]}
+                            rehypePlugins={[rehypeKatex]}
+                          >
+                            {chuanHoaCongThuc(tn.noiDung)}
                           </ReactMarkdown>
                         </div>
                     </div>
@@ -298,7 +311,7 @@ export default function ChatPage() {
                                   <div className="ct-nguon-muc" key={`${index}-${nguonIndex}`}>
                                     <strong>{muc.ten_file || "Tài liệu tham khảo"}</strong>
                                     {muc.danh_muc && <span> · {muc.danh_muc}</span>}
-                                    {muc.trang != null && <span> · Trang {muc.trang}</span>}
+                                    {muc.trang > 0 && <span> · Trang {muc.trang}</span>}
                                     {muc.trich_doan && (
                                       <p className="ct-trich">“{muc.trich_doan}”</p>
                                     )}

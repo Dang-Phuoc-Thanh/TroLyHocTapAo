@@ -808,3 +808,12 @@
   .ad-tai-khoan-panel .ad-thao-tac { white-space: normal; }
   .ad-tai-khoan-actions { flex-wrap: wrap; }
 }
+
+/* ===== Tài liệu: cột chương trình đào tạo ===== */
+.ad-tl-chung { color: #667085; font-style: italic; }
+.ad-tai-len select { max-width: 320px; }
+
+/* Nút xóa tài liệu */
+.ad-panel .ad-bang .ad-tl-xoa { padding: 5px 10px; border: 1px solid #fecaca; background: #fff1f2; color: #be123c; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.ad-panel .ad-bang .ad-tl-xoa:hover:not(:disabled) { border-color: #fda4af; background: #ffe4e6; }
+.ad-panel .ad-bang .ad-tl-xoa:disabled { opacity: .5; cursor: not-allowed; }
