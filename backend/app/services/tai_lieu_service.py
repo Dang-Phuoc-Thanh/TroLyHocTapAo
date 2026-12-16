@@ -10,11 +10,43 @@ from app.core.database import SessionLocal
 from app.schemas.tai_lieu import TaiLieuOutput
 from app.rag.indexer import index_document
 from app.rag.loader import DUOI_HO_TRO
-from app.rag.vector_store import delete_document
+from app.rag.vector_store import dem_doan, delete_document
 
 logger = logging.getLogger(__name__)
 
-THU_MUC=Path("storage/documents/")
+# Đường dẫn tuyệt đối tới thư mục backend: chạy uvicorn ở thư mục nào cũng tìm đúng file
+THU_MUC_BACKEND=Path(__file__).resolve().parents[2]
+THU_MUC=THU_MUC_BACKEND/"storage"/"documents"
+
+
+def duong_dan_that(duong_dan_luu:str)->Path:
+    """CSDL lưu đường dẫn tương đối (storage/documents/...) -> đổi ra đường dẫn tuyệt đối."""
+    p=Path(duong_dan_luu)
+    return p if p.is_absolute() else THU_MUC_BACKEND/p
+
+
+def _xoa_file_tren_o_dia(duong_dan_luu:str|None)->int:
+    """Xóa file gốc + mọi file OCR cache đi kèm (tên bắt đầu bằng tên file gốc:
+    'x.pdf .ocr.txt', 'x.pdf.ocr-page-3.txt'...). Trả về số file đã xóa."""
+    if not duong_dan_luu:
+        return 0
+    goc=duong_dan_that(duong_dan_luu)
+    if not goc.parent.is_dir():
+        logger.warning("Không thấy thư mục chứa tài liệu: %s",goc.parent)
+        return 0
+    da_xoa=0
+    for f in goc.parent.glob(glob.escape(goc.name)+"*"):
+        try:
+            f.unlink()
+            da_xoa+=1
+        except OSError:
+            logger.warning("Không xóa được file %s",f)
+    return da_xoa
+
+
+def _con_ton_tai(db:Session,ma_tai_lieu:int)->bool:
+    """Hỏi lại CSDL (không dùng bản nhớ tạm) xem tài liệu còn hay đã bị admin xóa."""
+    return db.query(TaiLieu.MaTaiLieu).filter(TaiLieu.MaTaiLieu==ma_tai_lieu).first() is not None
 DANH_MUC_HOP_LE = ("Quy chế", "Quy định", "Chương trình đào tạo", "Khác")
 DANH_MUC_CTDT = "Chương trình đào tạo"
 
@@ -44,7 +76,8 @@ def luu_tai_lieu(db:Session,file:UploadFile,danh_muc:str,user,ma_chuong_trinh_da
     # Kiểm tra nhãn TRƯỚC khi ghi file, để nhãn sai thì không để lại file rác
     ma_ctdt = _kiem_tra_nhan(db, danh_muc, ma_chuong_trinh_dao_tao)
     THU_MUC.mkdir(parents=True,exist_ok=True)
-    duong_dan=THU_MUC / f"{int(time.time())}_{ten_goc}"
+    # time_ns: 2 lần tải cùng tên file trong cùng 1 giây không ghi đè lên nhau
+    duong_dan=THU_MUC / f"{time.time_ns()}_{ten_goc}"
     with open(duong_dan,"wb") as f:
         shutil.copyfileobj(file.file,f)
 
@@ -52,7 +85,8 @@ def luu_tai_lieu(db:Session,file:UploadFile,danh_muc:str,user,ma_chuong_trinh_da
         TenFile=ten_goc,
         DanhMuc=danh_muc,
         MaChuongTrinhDaoTao=ma_ctdt,
-        DuongDan=str(duong_dan).replace("\\","/"),
+        # Lưu đường dẫn tương đối với thư mục backend (storage/documents/...)
+        DuongDan=duong_dan.relative_to(THU_MUC_BACKEND).as_posix(),
         MaNguoiTaiLen=user.MaNguoiDung
     )
     db.add(tai_lieu)
@@ -64,6 +98,9 @@ def run_index(ma_tai_lieu:int):
     db=SessionLocal()
     try:
         tl=db.get(TaiLieu,ma_tai_lieu)
+        if tl is None:      # admin đã xóa trước khi kịp xử lý
+            return
+        duong_dan_luu=tl.DuongDan
         tl.TrangThai="Đang xử lý"
         db.commit()
         try:
@@ -72,13 +109,21 @@ def run_index(ma_tai_lieu:int):
                 ctdt=db.get(ChuongTrinhDaoTao,tl.MaChuongTrinhDaoTao)
                 ten_ctdt=ctdt.TenChuongTrinhDaoTao if ctdt else None
             ket_qua=index_document(
-                tl.MaTaiLieu,tl.TenFile,tl.DanhMuc,tl.DuongDan,
+                tl.MaTaiLieu,tl.TenFile,tl.DanhMuc,str(duong_dan_that(tl.DuongDan)),
                 tl.MaChuongTrinhDaoTao,ten_ctdt,
             )
+            # Trong lúc embedding mà admin bấm xóa -> dọn các đoạn vừa ghi vào ChromaDB
+            if not _con_ton_tai(db,ma_tai_lieu):
+                delete_document(ma_tai_lieu)
+                _xoa_file_tren_o_dia(duong_dan_luu)
+                return
             tl.SoChunk=ket_qua if isinstance(ket_qua,int) else 0
             tl.TrangThai="Sẵn sàng"
             tl.GhiChuLoi=None
         except Exception as e:
+            if not _con_ton_tai(db,ma_tai_lieu):   # lỗi vì file đã bị xóa giữa chừng
+                delete_document(ma_tai_lieu)
+                return
             logger.exception(
                 "Failed to index document id=%s filename=%s",
                 tl.MaTaiLieu,
@@ -107,31 +152,32 @@ def lay_tai_lieu(db:Session,ma_tai_lieu:int)->TaiLieu:
 
 
 def xoa_tai_lieu(db:Session,ma_tai_lieu:int)->dict:
-    """Xóa tài liệu ở cả 3 nơi: ChromaDB (các đoạn đã embedding), bảng TaiLieu, file trên ổ đĩa."""
+    """Xóa tài liệu ở cả 3 nơi: ChromaDB (các đoạn đã embedding), bảng TaiLieu, file trên ổ đĩa (gốc + OCR).
+    Xóa được cả khi đang "Đang xử lý" (ví dụ bị kẹt do --reload):
+    nếu tác vụ nền còn chạy, run_index tự dọn các đoạn nó ghi sau khi thấy tài liệu đã bị xóa."""
     tl=lay_tai_lieu(db,ma_tai_lieu)
-    if tl.TrangThai=="Đang xử lý":
-        # Đang index mà xóa thì tác vụ nền sẽ ghi các đoạn vào ChromaDB lại sau khi xóa
-        raise HTTPException(409,"Tài liệu đang được xử lý, vui lòng đợi xử lý xong rồi xóa")
 
     # 1. Xóa các đoạn trong ChromaDB trước: nếu bước này lỗi thì CSDL vẫn còn để xóa lại
     delete_document(tl.MaTaiLieu)
+    con_lai=dem_doan(tl.MaTaiLieu)
+    if con_lai:
+        raise HTTPException(500,f"Chưa xóa hết dữ liệu embedding (còn {con_lai} đoạn), hãy thử xóa lại")
 
     # 2. Xóa bản ghi trong CSDL
-    duong_dan=Path(tl.DuongDan) if tl.DuongDan else None
+    duong_dan_luu=tl.DuongDan
     ten_file=tl.TenFile
     db.delete(tl)
     db.commit()
 
-    # 3. Xóa file gốc + các file OCR cache (tên bắt đầu bằng tên file gốc).
-    #    Lỗi ở bước này không làm hỏng việc xóa, chỉ ghi log.
-    if duong_dan is not None and duong_dan.parent.is_dir():
-        for f in duong_dan.parent.glob(glob.escape(duong_dan.name)+"*"):
-            try:
-                f.unlink()
-            except OSError:
-                logger.warning("Không xóa được file %s",f)
+    # 3. Xóa file gốc + các file OCR cache. Lỗi ở bước này chỉ ghi log.
+    so_file=_xoa_file_tren_o_dia(duong_dan_luu)
 
-    return {"ma_tai_lieu":ma_tai_lieu,"ten_file":ten_file,"thong_bao":"Đã xóa tài liệu"}
+    return {
+        "ma_tai_lieu":ma_tai_lieu,
+        "ten_file":ten_file,
+        "so_file_da_xoa":so_file,
+        "thong_bao":f"Đã xóa tài liệu, dữ liệu embedding và {so_file} file trên ổ đĩa",
+    }
 
         
     

@@ -33,8 +33,9 @@ class ChuongTrinhDaoTao(Base):
     TenChuongTrinhDaoTao=Column("TenChuongTrinhDaoTao",String(255),nullable=False)
     MaBacDaoTao=Column("MaBacDaoTao",String(10),ForeignKey("BacDaoTao.MaBacDaoTao"),nullable=False)
     NamHieuLuc=Column("NamHieuLuc",Integer,nullable=False)
-    TongTinChiBatBuoc=Column("TongTinChiBatBuoc",Integer,nullable=False)
-    TongTinChiTuChonBatBuoc=Column("TongTinChiTuChonBatBuoc",Integer,nullable=False)
+    # NULL = chưa có số liệu chắc chắn -> trợ lý lấy số tín chỉ trong tài liệu (RAG)
+    TongTinChiBatBuoc=Column("TongTinChiBatBuoc",Integer,nullable=True)
+    TongTinChiTuChonBatBuoc=Column("TongTinChiTuChonBatBuoc",Integer,nullable=True)
     
     bacdaotao=relationship("BacDaoTao", back_populates="chuongtrinhdaotao_list")
     sinh_vien_list=relationship("SinhVien", back_populates="chuong_trinh_dao_tao")

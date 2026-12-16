@@ -8,6 +8,14 @@ _col= _client.get_or_create_collection("tai_lieu",metadata={"hnsw:space":"cosine
 def delete_document(doc_id:int):
     _col.delete(where={"doc_id":doc_id})
 
+def dem_doan(doc_id:int)->int:
+    """Số đoạn của tài liệu còn trong ChromaDB (dùng để kiểm tra sau khi xóa)."""
+    return len(_col.get(where={"doc_id":doc_id},include=[])["ids"])
+
+def danh_sach_doc_id()->set[int]:
+    """Mọi doc_id đang có trong ChromaDB (dùng cho script dọn dữ liệu mồ côi)."""
+    return {m["doc_id"] for m in _col.get(include=["metadatas"])["metadatas"]}
+
 MA_CTDT_CHUNG = "CHUNG"     # nhãn cho tài liệu áp dụng chung (quy chế, quy định...)
 
 def upsert_chunks(doc_id, ten_file, danh_muc, chunks, vectors, trangs, ma_ctdt=None):

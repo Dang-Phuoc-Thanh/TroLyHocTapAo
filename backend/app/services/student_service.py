@@ -92,7 +92,8 @@ def _tong_ket_mon(db: Session, sv: SinhVien, ket_qua) -> str:
     ]
 
     ctdt = db.get(ChuongTrinhDaoTao, sv.MaChuongTrinhDaoTao)
-    if ctdt:
+    # NULL = chương trình chưa có số liệu trong CSDL -> không tính "còn thiếu"
+    if ctdt and ctdt.TongTinChiBatBuoc is not None and ctdt.TongTinChiTuChonBatBuoc is not None:
         yeu_cau = ctdt.TongTinChiBatBuoc + ctdt.TongTinChiTuChonBatBuoc
         dong += [
             f"Tín chỉ bắt buộc của chương trình: {ctdt.TongTinChiBatBuoc}",

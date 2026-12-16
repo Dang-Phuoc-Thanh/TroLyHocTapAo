@@ -123,6 +123,10 @@ def _mo_ta_pham_vi(ds_ctdt: list[dict], pham_vi: list[str]) -> str:
             continue
         bat_buoc = c["tong_tin_chi_bat_buoc"]
         tu_chon = c["tong_tin_chi_tu_chon_bat_buoc"]
+        # NULL = CSDL chưa có số liệu -> không đưa số, để Gemini đọc số tín chỉ trong tài liệu
+        if bat_buoc is None or tu_chon is None:
+            dong.append(f"- {ma}: CSDL chưa có số tín chỉ, hãy lấy số tín chỉ trong tài liệu nhà trường bên dưới.")
+            continue
         dong.append(
             f"- {ma}: tín chỉ bắt buộc = {bat_buoc}; "
             f"tín chỉ tự chọn bắt buộc = {tu_chon}; "

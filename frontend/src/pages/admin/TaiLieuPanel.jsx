@@ -4,7 +4,13 @@ import AdminPanelHeader from "./AdminPanelHeader";
 
 const DANH_MUC =["Quy chế","Quy định","Chương trình đào tạo","Khác"];
 const DANH_MUC_CTDT="Chương trình đào tạo";   // chỉ danh mục này mới gắn mã chương trình
+const NAM_DAO_TAO=[2022,2023,2024,2025,2026];   // năm (khóa) cho ô chọn năm
 const DANG_XU_LY=["Chờ xử lý","Đang xử lý"];
+
+// Mã chương trình bắt đầu bằng 2 số cuối của năm: 2024 -> "24CNTTDH"
+function thuocNam(maCtdt,nam){
+    return String(maCtdt).startsWith(String(nam).slice(-2));
+}
 function lopTrangThai(tt){
     if (tt==="Sẵn sàng") return "ad-tt ad-tt-ok";
     if(tt==="Lỗi") return "ad-tt ad-tt-loi";
@@ -18,10 +24,12 @@ function dinhDangNgay(v){
 }
 
 // Ô chọn chương trình đào tạo cho form tải lên
-function ChonChuongTrinh({dsCtdt,value,onChange}){
+function ChonChuongTrinh({dsCtdt,value,onChange,disabled}){
     return (
-        <select value={value} onChange={(e)=>onChange(e.target.value)}>
-            <option value="">-- Chọn chương trình đào tạo --</option>
+        <select value={value} onChange={(e)=>onChange(e.target.value)} disabled={disabled}>
+            <option value="">
+                {disabled ? "-- Chọn năm trước --" : `-- Chọn chương trình (${dsCtdt.length}) --`}
+            </option>
             {dsCtdt.map((c)=>(
                 <option key={c.ma_chuong_trinh_dao_tao} value={c.ma_chuong_trinh_dao_tao}>
                     {c.ma_chuong_trinh_dao_tao} - {c.ten_chuong_trinh_dao_tao}
@@ -35,6 +43,7 @@ export default function TaiLieuPanel(){
     const [ds,setDs]=useState([]);
     const [file,setFile]=useState(null);
     const [danhMuc,setDanhMuc]=useState(DANH_MUC[0]);
+    const [namCtdt,setNamCtdt]=useState("");
     const [maCtdt,setMaCtdt]=useState("");
     const [dsCtdt,setDsCtdt]=useState([]);
     const [locMuc,setLocMuc]=useState("");
@@ -85,6 +94,13 @@ export default function TaiLieuPanel(){
         ()=>new Map(dsCtdt.map((c)=>[c.ma_chuong_trinh_dao_tao,c.ten_chuong_trinh_dao_tao])),
         [dsCtdt],
     );
+    // Chỉ các chương trình thuộc năm đang chọn
+    const dsCtdtTheoNam=useMemo(
+        ()=>(namCtdt ? dsCtdt.filter((c)=>thuocNam(c.ma_chuong_trinh_dao_tao,namCtdt)) : []),
+        [dsCtdt,namCtdt],
+    );
+    const laCtdt=danhMuc===DANH_MUC_CTDT;
+    const choTaiLen=!laCtdt || Boolean(maCtdt);   // CTDT: phải chọn xong năm + chương trình
     useEffect(()=>{
         if(!coDangXuLy)return ;
         const id =setInterval(taiLai,10000);
@@ -92,7 +108,14 @@ export default function TaiLieuPanel(){
     },[coDangXuLy,taiLai]);
     function doiDanhMuc(v){
         setDanhMuc(v);
-        if(v!==DANH_MUC_CTDT) setMaCtdt("");   // quy chế, quy định... luôn dùng chung
+        if(v!==DANH_MUC_CTDT){   // quy chế, quy định... luôn dùng chung
+            setNamCtdt("");
+            setMaCtdt("");
+        }
+    }
+    function doiNam(v){
+        setNamCtdt(v);
+        setMaCtdt("");   // đổi năm thì chọn lại chương trình
     }
     async function onTaiLen(e){
         e.preventDefault();
@@ -149,16 +172,28 @@ export default function TaiLieuPanel(){
                 <select value={danhMuc} onChange={(e) => doiDanhMuc(e.target.value)}>
                     {DANH_MUC.map((m) => <option key={m}>{m}</option>)}
                 </select>
-                {danhMuc===DANH_MUC_CTDT && (
-                    <ChonChuongTrinh dsCtdt={dsCtdt} value={maCtdt} onChange={setMaCtdt} />
+                {laCtdt && (
+                    <select value={namCtdt} onChange={(e)=>doiNam(e.target.value)}>
+                        <option value="">-- Chọn năm --</option>
+                        {NAM_DAO_TAO.map((n)=><option key={n} value={n}>{n}</option>)}
+                    </select>
+                )}
+                {laCtdt && (
+                    <ChonChuongTrinh
+                        dsCtdt={dsCtdtTheoNam}
+                        value={maCtdt}
+                        onChange={setMaCtdt}
+                        disabled={!namCtdt}
+                    />
                 )}
                 <input
                     key={khoaInput}
+                    disabled={!choTaiLen}
                     type="file"
                     accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     onChange={(e) => setFile(e.target.files[0] ?? null)}
                 />
-                <button disabled={!file || dangTai}>{dangTai ? "Đang tải lên..." : "Tải lên"}</button>
+                <button disabled={!file || !choTaiLen || dangTai}>{dangTai ? "Đang tải lên..." : "Tải lên"}</button>
             </form>
             {loi && <div className="ad-loi">{loi}</div>}
             <div className="ad-thanh-loc">
@@ -212,8 +247,8 @@ export default function TaiLieuPanel(){
                                         type="button"
                                         className="ad-tl-xoa"
                                         onClick={()=>onXoa(t)}
-                                        disabled={dangXoa!==null || t.trangThai==="Đang xử lý"}
-                                        title={t.trangThai==="Đang xử lý" ? "Đợi xử lý xong mới xóa được" : "Xóa tài liệu"}
+                                        disabled={dangXoa!==null}
+                                        title="Xóa tài liệu, dữ liệu embedding và file trên ổ đĩa"
                                     >
                                         <i className="fa-solid fa-trash-can"></i>
                                         {dangXoa===t.ma ? " Đang xóa..." : " Xóa"}
