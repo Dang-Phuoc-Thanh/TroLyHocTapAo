@@ -18,7 +18,7 @@ def danh_sach_doc_id()->set[int]:
 
 MA_CTDT_CHUNG = "CHUNG"     # nhãn cho tài liệu áp dụng chung (quy chế, quy định...)
 
-def upsert_chunks(doc_id, ten_file, danh_muc, chunks, vectors, trangs, ma_ctdt=None):
+def upsert_chunks(doc_id, ten_file, danh_muc, chunks, vectors, trangs, ma_ctdt=None, hoc_kys=None):
     delete_document(doc_id)
     _col.add(
         ids=[f"{doc_id}-{i}" for i in range(len(chunks))],
@@ -26,7 +26,8 @@ def upsert_chunks(doc_id, ten_file, danh_muc, chunks, vectors, trangs, ma_ctdt=N
         embeddings=vectors,
         metadatas=[
             {"doc_id": doc_id, "ten_file": ten_file, "danh_muc": danh_muc,
-             "chunk": i, "trang": trangs[i], "ma_ctdt": ma_ctdt or MA_CTDT_CHUNG}
+             "chunk": i, "trang": trangs[i], "ma_ctdt": ma_ctdt or MA_CTDT_CHUNG,
+             "hoc_ky": hoc_kys[i] if hoc_kys else 0}
             for i in range(len(chunks))
         ],
     )

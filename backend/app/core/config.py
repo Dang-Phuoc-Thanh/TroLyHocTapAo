@@ -12,12 +12,13 @@ class Settings(BaseSettings):
     JWT_EXPIRE_MINUTES: int = 480
 
     GEMINI_API_KEY: str=""
-    GEMINI_EMBED_MODEL: str="gemini_embedding-001"
+    GEMINI_EMBED_MODEL: str="gemini-embedding-001"
     CHROMA_PATH: str="storage/chroma"
     CHUNK_SIZE: int=800
     CHUNK_OVERLAP: int=120
     GEMINI_CHAT_MODEL: str="gemini-2.5-flash"
-    TOP_K: int=8
+    GEMINI_OCR_MODEL: str="gemini-3.8-flash"
+    TOP_K: int=12
     SO_NGUON_HIEN_THI: int = 3
 
     @property

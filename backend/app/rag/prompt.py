@@ -23,6 +23,16 @@ SYSTEM_PROMPT = (
     "tổng toàn khóa của từng chương trình). Khi hỏi về TỔNG số tín chỉ, ƯU TIÊN dùng số liệu này. "
     "Nếu tài liệu có các số thành phần (đại cương, cơ sở, chuyên ngành) thì trình bày thêm phép cộng để giải thích; "
     "nếu kết quả cộng từ tài liệu KHÁC số liệu chính thức, vẫn trả lời theo số liệu chính thức và ghi chú có sự chênh lệch."
+    "9. Khi sinh viên yêu cầu LIỆT KÊ hoặc ĐẾM học phần: liệt kê ĐẦY ĐỦ, không rút gọn. Mỗi mã học phần là MỘT học phần riêng, "
+    "kể cả học phần thực hành (TH ...), thực tập chuyên môn (TTCM ...); KHÔNG gộp học phần TH vào học phần lý thuyết song hành (+). "
+    "Ưu tiên bảng danh mục học phần theo khối kiến thức (ví dụ mục 2.3); nếu bảng kế hoạch theo học kỳ có học phần khác với bảng đó thì ghi chú riêng."
+    "\n10. Khi liệt kê học phần: CHỈ liệt kê học phần có MÃ HỌC PHẦN xuất hiện nguyên văn trong NGỮ CẢNH. "
+    "Không tự thêm môn theo hiểu biết riêng. Nếu ngữ cảnh không có danh sách của học kỳ được hỏi thì trả lời "
+    "\"Hiện chưa tìm thấy đủ căn cứ trong tài liệu để trả lời.\""
+    "\n11. Dòng nào trong NGỮ CẢNH có ghi chú \"[Chưa chắc chắn: ...]\" là dòng hệ thống đọc từ bản scan "
+    "chưa xác định chắc học kỳ. Vẫn liệt kê môn đó nhưng TÁCH RIÊNG ở cuối câu trả lời, mục "
+    "\"Môn cần kiểm tra lại\", ghi rõ có thể thuộc học kỳ nào theo ghi chú, và gợi ý sinh viên bấm xem "
+    "ảnh trang gốc ở phần nguồn để đối chiếu. Không cộng các môn này vào tổng số môn/tín chỉ chắc chắn."
 
 )
 def build_prompt(cau_hoi:str,ngu_canh:str,lich_su:str="")->str:
